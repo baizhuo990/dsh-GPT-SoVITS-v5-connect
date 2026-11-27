@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPT-SoVITS 语音",
+    "description": "连接本机 GPT-SoVITS v5：输入文字并选择模型即可合成语音，把音频文件夹交给它就能自动完成切分、标注、训练并登记新音色。",
+    "detail": "docs/DETAIL.md"
+  }
+}

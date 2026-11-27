@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPT-SoVITS voice",
+    "description": "Connects a local GPT-SoVITS v5: synthesize speech from text and a chosen model, or hand it a folder of audio and let it slice, label, train and register a new voice.",
+    "detail": "docs/DETAIL.md"
+  }
+}

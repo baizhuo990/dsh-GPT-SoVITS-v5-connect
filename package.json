@@ -1,0 +1,60 @@
+{
+  "name": "dsh-gpt-sovits-connect",
+  "version": "0.1.7",
+  "description": "GPT-SoVITS v5 for DeepSeek Harness: connect a local GPT-SoVITS, synthesize speech by text + model, and train a voice from an audio folder. · DSH 本机 GPT-SoVITS 插件：连接本地 GPT-SoVITS，按文字+模型合成语音，放入音频文件夹即可训练音色。",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "cordis",
+    "gpt-sovits",
+    "tts",
+    "voice-clone"
+  ],
+  "license": "MIT",
+  "author": "zhuobai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baizhuo990/dsh-GPT-SoVITS-v5-connect.git"
+  },
+  "homepage": "https://github.com/baizhuo990/dsh-GPT-SoVITS-v5-connect#readme",
+  "bugs": {
+    "url": "https://github.com/baizhuo990/dsh-GPT-SoVITS-v5-connect/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**/*.js",
+    "scripts/**/*.py",
+    "scripts/**/*.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node scripts/check.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

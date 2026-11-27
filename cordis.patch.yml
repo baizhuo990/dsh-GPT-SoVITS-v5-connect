@@ -1,0 +1,9 @@
+- insert:
+    - id: gpt-sovits
+      name: 'dsh-gpt-sovits-connect'
+      config:
+        sovitsRoot: 'F:/AI声音/GPT-SoVITS-v5声音/GPT-SoVITS-v5-20261006nvidia50x0'
+        apiHost: 127.0.0.1
+        apiPort: 9880
+        webuiPort: 9874
+        autoStartApi: true
