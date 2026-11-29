@@ -1,66 +1,112 @@
 # dsh-gpt-sovits-connect
 
-DeepSeek Harness plugin: a sidebar panel that talks to a **local GPT-SoVITS v5** install — synthesise speech from text with a chosen voice model, or drop in an audio folder and let it do the slicing, transcription and training.
+DeepSeek Harness 插件：在侧边栏提供一块 **GPT-SoVITS 语音**面板，连接本机已部署的 GPT-SoVITS 服务，完成「文字转语音」与「音色训练」两件事。
 
-## What you get
+面板分两个页签：
 
-- **输出 / Speak** — text + language + model + reference voice → wav, with history, playback and download.
-- **训练 / Train** — audio folder → slice → offline ASR → labels → features → SoVITS + GPT training, with per-step progress and a live log.
-- **AI assist** — rewrite the script into spoken form, suggest training settings from the material, repair ASR labels. Uses the chat model you already selected; audio never leaves the machine.
-- **Stock WebUI** — one button reaches `webui.py` (started on demand).
-- **Read replies aloud** — optional switch in the output tab: finished replies are spoken with a preset model + reference voice, played by an invisible player under the composer.
-- **Model-facing tools** — `sovits_status`, `sovits_speak`, `sovits_train`, `sovits_job`.
+- **输出**：输入文字、选择语言与音色模型、指定参考音频，直接合成 wav；支持试听、下载与历史记录。
+- **训练**：指定一个音频文件夹，由插件依次完成切分、离线识别、标注整理、特征提取、语义 token 生成，以及 SoVITS / GPT 两段训练；每一步都有状态与实时日志。
 
-## Requirements
+两个页签都提供 AI 辅助（把文稿改成口语稿、依据素材推荐训练参数、校正语音识别文本），调用的是 Harness 中当前选用的对话模型；音频与训练数据始终留在本机。
 
-- A working GPT-SoVITS v5 bundle (root folder containing `api_v2.py`, `webui.py`, `runtime/`, `GPT_SoVITS/`, `tools/`).
-- DeepSeek Harness with the web client. Training needs an NVIDIA GPU.
+## 功能一览
 
-## Install from npm
+| 能力 | 说明 |
+| --- | --- |
+| 语音合成 | 文本 + 语言 + 模型 + 参考音频 → wav，可试听、下载、查看历史 |
+| 音色训练 | 音频文件夹 → 切分 → 识别 → 标注 → 特征 → 语义 → SoVITS + GPT，带分步进度与日志 |
+| AI 辅助 | 口语化改写、训练参数推荐、识别文本校正 |
+| 原版 WebUI | 一键拉起并打开 `webui.py`（按需启动，默认端口 9874） |
+| 朗读回复 | 输出页签中的开关：开启后，助手每段纯文本回复会用预设模型合成并朗读 |
+| 智能体工具 | `sovits_status`、`sovits_speak`、`sovits_train`、`sovits_job` |
+
+## 环境要求
+
+- 可正常运行的 GPT-SoVITS 整合包（根目录需包含 `api_v2.py`、`webui.py`、`runtime/`、`GPT_SoVITS/`、`tools/`）。
+- 已安装并使用 Web 客户端的 DeepSeek Harness。
+- 训练需要 NVIDIA 显卡；显存不足时插件会给出明确提示（同模型不会重复加载）。
+
+## 安装
+
+### 方式一：从 npm 安装
 
 ```bash
 dsh plugin install dsh-gpt-sovits-connect
 ```
 
-## Install
+### 方式二：安装本地目录
+
+适用于开发或离线分发。将本仓库放在任意目录，在 DSH 命令行中指向该目录的**绝对路径**：
 
 ```bash
-# from a DSH shell, pointing at this folder
-dsh plugin install "F:\大肥鱼\DSH插件\dsh-GPT-SoVITS-v5-connect"
+dsh plugin install "<插件目录的绝对路径>"
 ```
 
-Or in the app: 设置 → 插件 → 安装本地目录. After installing, open the sidebar entry **GPT-SoVITS 语音** and confirm the GPT-SoVITS root folder the first time.
-
-The package is installed as a **link** to this folder, so edits here are live after you reload the client. Host-side JS changes need a client restart to take effect; panel-only changes just need a page refresh.
-
-## State
-
-`DSH_HOME/gpt-sovits/` holds `settings.json`, `voices.json`, `history.json`, generated audio, job logs and service logs. Training artefacts stay inside your GPT-SoVITS folder (`logs/`, `output/`, `文本标注/`, weight folders) and are interchangeable with the WebUI.
-
-## Develop
+例如：
 
 ```bash
-npm run check     # manifest, client bundle id, patch row, python syntax
+dsh plugin install "D:\plugins\dsh-GPT-SoVITS-v5-connect"
 ```
 
-Details and troubleshooting: [docs/DETAIL.md](docs/DETAIL.md).
+也可以使用图形界面：**设置 → 插件 → 安装本地目录**，选择该文件夹。
 
-## Publish
+安装完成后，点击侧边栏的 **GPT-SoVITS 语音** 图标进入面板；首次使用需确认/填写 GPT-SoVITS 根目录（路径错误时面板会提示）。
 
-Release flow (both paths publish the same tarball; `files` in `package.json` decides its contents):
+### 本地目录安装的生效方式
+
+本地目录是以 **link（符号链接）** 方式装入 profile 的，插件目录即运行代码，因此：
+
+- 修改 **面板（`client.js`）**：刷新页面即可生效。
+- 修改 **宿主侧代码（`index.js`、`lib/`、`scripts/`）**：需要重新加载插件——在 **设置 → 插件** 中先关闭再启用该插件，或重启客户端。
+
+## 数据与状态
+
+插件自身状态写入 `DSH_HOME/gpt-sovits/`（未设置 `DSH_HOME` 时为 `~/.dsh/gpt-sovits/`）：
+
+```
+settings.json     面板设置（根目录、端口、合成参数、朗读预设等）
+voices.json       参考音色列表
+history.json      合成历史
+audio/            生成的音频
+jobs/             训练任务状态与日志
+api.log           推理服务日志
+webui.log         原版 WebUI 日志
+```
+
+训练产物不写入状态目录，而是留在 GPT-SoVITS 目录内（`logs/`、`output/`、`文本标注/`、`GPT_weights_*/`、`SoVITS_weights_*/`），与 WebUI 完全互通——插件训练出的权重可以直接在 WebUI 里使用，反之亦然。
+
+## 使用提示
+
+- 参考音频需为 **3～10 秒**的干净人声，超出该范围推理服务会拒绝合成。
+- 训练至少需要数十秒有效语音；轮数为 1～3 时，插件会自动把存档间隔压到 1，确保能落权重。
+- 8 GB 显存同时运行生图等其他模型时容易显存不足，插件会报告当前可用显存并提示先释放。
+
+## 开发
 
 ```bash
-# 1. bump the version and tag it
-npm version patch            # or minor / major — writes the tag as vX.Y.Z
+npm run check     # 校验 manifest、客户端 bundle id、patch 行与 Python 语法
+```
+
+详细说明与排障表见 [docs/DETAIL.md](docs/DETAIL.md)。
+
+## 发布
+
+打标签与发布（两条路径发布的是同一个 tarball，包内容由 `package.json` 的 `files` 决定）：
+
+```bash
+# 1. 提升版本并打标签
+npm version patch            # 或 minor / major，标签形如 vX.Y.Z
 git push --follow-tags
 
-# 2a. CI publishes: the pushed tag starts .github/workflows/publish.yml
-#     (needs the repository secret NPM_TOKEN = an npm "Automation" token)
+# 2a. 由 CI 发布：推送标签会触发 .github/workflows/publish.yml
+#     （需在仓库 Secrets 中配置 NPM_TOKEN，即 npm 的 Automation token）
 
-# 2b. or publish by hand
+# 2b. 或手动发布
 npm publish --access public
 ```
 
-The package name must stay `dsh-gpt-sovits-connect`: the client bundle id, the
-`cordis.patch.yml` row and the installed package name are the same string, so renaming
-one of them means renaming all three.
+包名必须保持 `dsh-gpt-sovits-connect`：它与客户端 bundle id、`cordis.patch.yml` 中的插件行、已安装包名三处一致，改名需同时修改这三处。
+
+## 许可
+
+MIT
